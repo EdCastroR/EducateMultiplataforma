@@ -1,0 +1,150 @@
+CREATE TABLE UsuarioEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    username TEXT NOT NULL,
+    nombre TEXT NOT NULL,
+    password TEXT NOT NULL DEFAULT '',
+    correo TEXT NOT NULL DEFAULT '',
+    universidad TEXT NOT NULL DEFAULT '',
+    programa TEXT NOT NULL DEFAULT '',
+    rol TEXT NOT NULL DEFAULT 'ESTUDIANTE'
+);
+
+CREATE TABLE AsistenciaEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    fecha TEXT NOT NULL,
+    materia TEXT NOT NULL,
+    estado TEXT NOT NULL
+);
+
+CREATE TABLE PagoEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    concepto TEXT NOT NULL,
+    valor REAL NOT NULL,
+    fecha TEXT NOT NULL,
+    estado TEXT NOT NULL
+);
+
+-- Usuario queries
+selectAllUsuarios:
+SELECT * FROM UsuarioEntity;
+
+selectUsuarioById:
+SELECT * FROM UsuarioEntity WHERE id = ?;
+
+selectUsuarioByUsername:
+SELECT * FROM UsuarioEntity WHERE username = ?;
+
+insertUsuario:
+INSERT OR REPLACE INTO UsuarioEntity(id, username, nombre, password, correo, universidad, programa, rol) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateUsuario:
+UPDATE UsuarioEntity SET username = ?, nombre = ?, password = ?, correo = ?, universidad = ?, programa = ?, rol = ? WHERE id = ?;
+
+deleteUsuario:
+DELETE FROM UsuarioEntity WHERE id = ?;
+
+-- Asistencia queries
+selectAllAsistencias:
+SELECT * FROM AsistenciaEntity ORDER BY fecha DESC;
+
+selectAsistenciaById:
+SELECT * FROM AsistenciaEntity WHERE id = ?;
+
+insertAsistencia:
+INSERT OR REPLACE INTO AsistenciaEntity(id, fecha, materia, estado) VALUES (?, ?, ?, ?);
+
+deleteAsistencia:
+DELETE FROM AsistenciaEntity WHERE id = ?;
+
+countAsistencias:
+SELECT COUNT(*) FROM AsistenciaEntity;
+
+countAsistenciasByEstado:
+SELECT COUNT(*) FROM AsistenciaEntity WHERE estado = ?;
+
+-- Pago queries
+selectAllPagos:
+SELECT * FROM PagoEntity ORDER BY fecha DESC;
+
+selectPagoById:
+SELECT * FROM PagoEntity WHERE id = ?;
+
+insertPago:
+INSERT OR REPLACE INTO PagoEntity(id, concepto, valor, fecha, estado) VALUES (?, ?, ?, ?, ?);
+
+deletePago:
+DELETE FROM PagoEntity WHERE id = ?;
+
+countPagos:
+SELECT COUNT(*) FROM PagoEntity;
+
+countPagosByEstado:
+SELECT COUNT(*) FROM PagoEntity WHERE estado = ?;
+
+CREATE TABLE NewsEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    image TEXT,
+    url TEXT NOT NULL,
+    publishedAt TEXT NOT NULL,
+    category TEXT NOT NULL,
+    timestamp INTEGER NOT NULL
+);
+
+-- News queries
+selectAllNews:
+SELECT * FROM NewsEntity ORDER BY timestamp DESC;
+
+selectNewsByCategory:
+SELECT * FROM NewsEntity WHERE category = ? ORDER BY timestamp DESC;
+
+insertNews:
+INSERT OR REPLACE INTO NewsEntity(id, title, description, image, url, publishedAt, category, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteOldNews:
+DELETE FROM NewsEntity WHERE timestamp < ?;
+
+countNews:
+SELECT COUNT(*) FROM NewsEntity;
+
+deleteAllNews:
+DELETE FROM NewsEntity;
+
+CREATE TABLE NotaEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    estudianteId TEXT NOT NULL,
+    estudianteNombre TEXT NOT NULL DEFAULT '',
+    materia TEXT NOT NULL,
+    calificacion REAL NOT NULL,
+    periodo TEXT NOT NULL,
+    ano INTEGER NOT NULL DEFAULT 2026
+);
+
+-- Nota queries
+selectAllNotas:
+SELECT * FROM NotaEntity ORDER BY materia ASC;
+
+selectNotaById:
+SELECT * FROM NotaEntity WHERE id = ?;
+
+selectNotasByEstudiante:
+SELECT * FROM NotaEntity WHERE estudianteId = ? ORDER BY materia ASC;
+
+selectNotasByMateria:
+SELECT * FROM NotaEntity WHERE materia = ? ORDER BY estudianteNombre ASC;
+
+insertNota:
+INSERT OR REPLACE INTO NotaEntity(id, estudianteId, estudianteNombre, materia, calificacion, periodo, ano) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateNota:
+UPDATE NotaEntity SET estudianteId = ?, estudianteNombre = ?, materia = ?, calificacion = ?, periodo = ?, ano = ? WHERE id = ?;
+
+deleteNota:
+DELETE FROM NotaEntity WHERE id = ?;
+
+countNotas:
+SELECT COUNT(*) FROM NotaEntity;
+
+promedioNotasByEstudiante:
+SELECT CAST(AVG(calificacion) AS REAL) AS promedio FROM NotaEntity WHERE estudianteId = ?;

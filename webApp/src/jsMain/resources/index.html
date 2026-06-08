@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Educate</title>
+    <link type="text/css" rel="stylesheet" href="styles.css">
+    <style>
+        #loading { display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; font-size: 1.2rem; color: #666; }
+        #error { display: none; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; font-size: 1rem; color: #c00; padding: 20px; text-align: center; }
+        #error pre { font-size: 0.8rem; text-align: left; max-width: 90vw; overflow: auto; }
+    </style>
+    <script>
+        window.Module = {};
+        function showError(msg, detail) {
+            var el = document.getElementById('error');
+            if (el) {
+                el.style.display = 'flex';
+                el.innerHTML = '<p>' + msg + '</p><pre>' + (detail || '') + '</pre>';
+            }
+        }
+        // Hook into Module error/abort
+        window.Module['onAbort'] = function(msg) {
+            showError('Skiko WASM aborto', String(msg));
+        };
+        // Timeout si WASM no carga en 30s
+        var wasmLoadTimeout = setTimeout(function() {
+            showError('Tiempo de espera agotado (30s)',
+                'skiko.wasm no se cargo. Verifica que el servidor sirva correctamente el archivo .wasm con Content-Type: application/wasm');
+        }, 30000);
+        // Cuando WASM este listo, cargar webApp
+        window.Module['onRuntimeInitialized'] = function() {
+            clearTimeout(wasmLoadTimeout);
+            try {
+                var el = document.getElementById('loading');
+                if (el) el.remove();
+                var script = document.createElement('script');
+                script.src = 'webApp.js';
+                script.type = 'application/javascript';
+                script.onerror = function() { showError('Error al cargar webApp.js'); };
+                document.body.appendChild(script);
+            } catch (e) {
+                showError('Error en callback onRuntimeInitialized', e.stack);
+            }
+        };
+        // Error global
+        window.addEventListener('error', function(e) {
+            if (e.message && e.message.indexOf('skia') >= 0) {
+                showError('Error Skiko: ' + e.message,
+                    'Las funciones nativas de Skia no estan disponibles. WASM no se inicializo.');
+            }
+        });
+    </script>
+    <script src="skiko.js"
+        onerror="showError('Error al cargar skiko.js', 'El archivo skiko.js no se pudo cargar. Verifica que existe en el servidor.')"
+        onload="console.log('skiko.js loaded successfully');
+            console.log('Module.calledRun:', Module.calledRun);
+            console.log('wasmExports type:', typeof wasmExports);">
+    </script>
+</head>
+<body>
+    <div id="loading">Cargando...</div>
+    <div id="error"></div>
+    <div id="root"></div>
+</body>
+</html>
